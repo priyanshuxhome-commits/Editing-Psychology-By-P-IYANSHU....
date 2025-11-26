@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editing Psychology: The Masterpiece</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F5F5F4; color: #44403C; scroll-behavior: smooth; }
+        .chart-container { position: relative; width: 100%; height: 100%; min-height: 350px; max-height: 500px; }
+        .active-tab { border-bottom: 2px solid #D97706; color: #1C1917; font-weight: 600; }
+        
+        /* --- Animation Utilities --- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Header Entrance */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { opacity: 0; animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Content Switch */
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-content-switch { animation: fadeInSlide 0.4s ease-out forwards; }
+
+        /* --- Premium Interactive Elements --- */
+
+        .premium-title {
+            display: inline-block;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: default;
+        }
+        .premium-title:hover {
+            transform: scale(1.02);
+            text-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            letter-spacing: -0.02em;
+            color: #1C1917;
+        }
+
+        .premium-subtitle {
+            transition: all 0.3s ease;
+            display: inline-block;
+            cursor: default;
+        }
+        .premium-subtitle:hover {
+            color: #1C1917;
+            transform: translateY(-2px);
+            text-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Glass Control Box */
+        .glass-box {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(231, 229, 228, 0.8);
+            border-radius: 9999px; /* Pill shape */
+            padding: 8px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap; /* FIX: Allow wrapping */
+            justify-content: center;
+            max-width: 100%;
+            position: relative;
+            z-index: 40;
+            overflow: visible !important; /* FIX: Prevent clipping */
+        }
+        .glass-box:hover {
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            border-color: #D6D3D1;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Glowing Buttons */
+        .glass-btn {
+            padding: 10px 20px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #78716C;
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+        .glass-btn:hover {
+            background: white;
+            color: #1C1917;
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+            border-color: #FCD34D;
+            z-index: 50;
+        }
+        .btn-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        .glass-btn:hover .btn-dot { transform: scale(1.5); }
+
+        /* --- Info Card Styling --- */
+        .info-card {
+            position: absolute;
+            top: calc(100% + 16px); /* Push down slightly */
+            left: 50%;
+            transform: translateX(-50%) translateY(10px) scale(0.95);
+            width: 300px; /* Slightly wider for better reading */
+            background: rgba(255, 255, 255, 0.98); /* More opaque */
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(231, 229, 228, 1);
+            border-radius: 20px;
+            padding: 24px 24px 24px 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            opacity: 0;
+            visibility: hidden; /* Use visibility to prevent clicks when hidden */
+            z-index: 100; /* High Z-Index to float over everything */
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: left;
+            white-space: normal; /* FIX: Ensure text wraps */
+        }
+
+        .info-card.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        /* Tiny Triangle Indicator */
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-top: 1px solid rgba(231, 229, 228, 1);
+            border-left: 1px solid rgba(231, 229, 228, 1);
+        }
+
+        /* MacOS Close Button */
+        .macos-close {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 14px;
+            height: 14px;
+            background-color: #FF5F56; /* Mac Red */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #E0443E;
+            transition: transform 0.1s ease;
+        }
+        .macos-close:active { transform: scale(0.9); }
+        .macos-close svg {
+            opacity: 0;
+            width: 8px;
+            height: 8px;
+            color: #4a0002;
+            transition: opacity 0.2s ease;
+        }
+        .macos-close:hover svg { opacity: 1; }
+
+        /* Footer Signature Animation */
+        .footer-credit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .footer-credit:hover {
+            transform: scale(1.05);
+        }
+        .heart-anim {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        .footer-credit:hover .heart-anim {
+            animation: heartbeat 1.2s infinite;
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.3); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Footer Link */
+        .glow-link {
+            color: #D97706; font-weight: 700;
+            transition: all 0.3s ease; position: relative; text-decoration: none;
+        }
+        .glow-link:hover { color: #B45309; text-shadow: 0 0 15px rgba(245, 158, 11, 0.6); }
+        .glow-link::after {
+            content: ''; position: absolute; width: 100%; height: 2px; bottom: -2px; left: 0;
+            background-color: #F59E0B; visibility: hidden; transform: scaleX(0); transition: all 0.3s ease;
+        }
+        .glow-link:hover::after { visibility: visible; transform: scaleX(1); }
+
+        /* Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #D6D3D1; border-radius: 20px; }
+        
+        /* Pyramid */
+        .pyramid-level { clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%); transition: all 0.3s ease; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .pyramid-level:hover { transform: scale(1.02); filter: brightness(1.1); z-index: 10; }
+        .pyramid-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 300px; margin: 0 auto; }
+    </style>
+</head>
+<body class="antialiased selection:bg-stone-200 selection:text-stone-900 flex flex-col min-h-screen overflow-x-hidden">
+
+    <!-- Header / Hero -->
+    <header class="bg-white border-b border-stone-200 py-20 px-4 sm:px-6 lg:px-8 relative overflow-visible z-50">
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-stone-200 via-amber-500 to-stone-200"></div>
+
+        <div class="max-w-7xl mx-auto text-center">
+            <!-- Title -->
+            <h1 class="premium-title text-5xl md:text-7xl lg:text-8xl font-black text-stone-900 tracking-tighter mb-6 animate-fade-up whitespace-nowrap" style="animation-delay: 0.1s;">
+                EDITING PSYCHOLOGY
+            </h1>
+            
+            <!-- Subtitle -->
+            <div class="mb-12 animate-fade-up" style="animation-delay: 0.2s;">
+                <p class="premium-subtitle text-xl sm:text-2xl text-stone-500 max-w-3xl mx-auto leading-relaxed font-medium">
+                    The science of controlling the viewer's <span class="text-amber-600 font-bold">brain</span>.
+                </p>
+            </div>
+
+            <!-- Definition Block -->
+            <div class="animate-fade-up max-w-3xl mx-auto mb-14" style="animation-delay: 0.4s;">
+                <div class="bg-white/50 backdrop-blur-md rounded-2xl p-10 border border-stone-200 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_25px_50px_-10px_rgba(245,158,11,0.1)] transition-all duration-500 text-center transform hover:-translate-y-1 group cursor-default">
+                    <p class="text-2xl md:text-3xl text-stone-800 font-bold mb-6 tracking-tight leading-snug">
+                        Not just "how to cut," <br class="hidden sm:block"/> but <span class="text-amber-600 italic relative inline-block px-1">why<span class="absolute bottom-1 left-0 w-full h-[3px] bg-amber-300/50 -z-10 group-hover:h-[8px] transition-all duration-300"></span></span> to cut.
+                    </p>
+                    <div class="h-px w-16 bg-stone-300 mx-auto mb-6"></div>
+                    <p class="text-stone-600 text-lg leading-relaxed max-w-2xl mx-auto font-normal">
+                        Understanding how the human brain reacts to pacing, sound, and visuals to control what the viewer feels. It is the science, emotion, and strategy behind every frame.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Interactive Control Bar -->
+            <div class="animate-fade-up delay-200 flex justify-center w-full" style="animation-delay: 0.6s;">
+                <div class="glass-box relative">
+                    
+                    <!-- Button 1: Fast -->
+                    <div class="relative group/btn">
+                        <button class="glass-btn" onclick="toggleCard('fast', event)">
+                            <span class="btn-dot bg-red-500"></span> Fast = Adrenaline
+                        </button>
+                        <div id="card-fast" class="info-card">
+                            <div class="macos-close" onclick="closeCard('fast', event)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </div>
+                            <h4 class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2 mt-2">Fast = Adrenaline</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">Fast cuts raise the viewer’s heartbeat. Rapid pacing creates energy, urgency, and excitement — putting the brain into adrenaline mode.</p>
+                        </div>
+                    </div>
+
+                    <!-- Button 2: Slow -->
+                    <div class="relative group/btn">
+                        <button class="glass-btn" onclick="toggleCard('slow', event)">
+                            <span class="btn-dot bg-blue-500"></span> Slow = Emotion
+                        </button>
+                        <div id="card-slow" class="info-card">
+                            <div class="macos-close" onclick="closeCard('slow', event)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </div>
+                            <h4 class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2 mt-2">Slow = Emotion</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">Slow cuts give the viewer time to feel. Longer shots build emotion, connection, and depth by letting the brain absorb the moment.</p>
+                        </div>
+                    </div>
+
+                    <!-- Button 3: Break -->
+                    <div class="relative group/btn">
+                        <button class="glass-btn" onclick="toggleCard('break', event)">
+                            <span class="btn-dot bg-stone-800"></span> Break = Attention
+                        </button>
+                        <div id="card-break" class="info-card">
+                            <div class="macos-close" onclick="closeCard('break', event)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </div>
+                            <h4 class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2 mt-2">Break = Attention</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">A sudden pause or unexpected cut forces the brain to refocus. Breaking the rhythm grabs attention and makes the next moment hit harder.</p>
+                        </div>
+                    </div>
+
+                    <!-- Button 4: Context -->
+                    <div class="relative group/btn">
+                        <button class="glass-btn" onclick="toggleCard('context', event)">
+                            <span class="btn-dot bg-amber-500"></span> Context = Meaning
+                        </button>
+                        <div id="card-context" class="info-card">
+                            <div class="macos-close" onclick="closeCard('context', event)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </div>
+                            <h4 class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-2 mt-2">Context = Meaning</h4>
+                            <p class="text-sm text-stone-600 leading-relaxed">Context helps the viewer understand the “why.” Showing environment, reactions, or setup adds clarity and gives deeper meaning to every frame.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full relative z-10">
+
+        <!-- Intro to Dashboard -->
+        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 reveal">
+            <div>
+                <h2 class="text-3xl font-bold text-stone-900 tracking-tight">The Editor's Toolkit</h2>
+                <p class="text-stone-600 mt-2 text-base">Select a principle to launch the interactive module.</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Layout -->
+        <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+            
+            <!-- Sidebar Navigation -->
+            <nav class="lg:col-span-3 flex flex-col space-y-2 mb-8 lg:mb-0 max-h-[650px] overflow-y-auto pr-2 custom-scrollbar reveal delay-100" id="nav-container">
+                <!-- Nav items injected by JS -->
+            </nav>
+
+            <!-- Detail View Area -->
+            <div class="lg:col-span-9 bg-white rounded-3xl shadow-xl border border-stone-100 p-6 sm:p-10 transition-all min-h-[600px] reveal delay-200" id="detail-panel">
+                
+                <div id="content-area" class="flex flex-col lg:flex-row gap-10 h-full animate-content-switch">
+                    
+                    <!-- Text Content (Left) -->
+                    <div class="flex-1 flex flex-col justify-center">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wide rounded-full" id="detail-category">Concept</span>
+                            <h3 class="text-4xl font-black text-stone-900 tracking-tight" id="detail-title">Select a Principle</h3>
+                        </div>
+                        
+                        <div class="prose prose-stone max-w-none">
+                            <p class="text-lg text-stone-700 mb-8 leading-relaxed font-medium" id="detail-desc">
+                                Select a topic from the menu to understand how it affects the viewer's brain.
+                            </p>
+                            
+                            <div class="bg-stone-50 p-6 rounded-xl border-l-4 border-amber-500 mb-8 shadow-sm">
+                                <h4 class="text-xs font-black text-stone-900 uppercase tracking-widest mb-2">Psychological Mechanism</h4>
+                                <p class="text-stone-600 text-sm leading-relaxed" id="detail-psych">...</p>
+                            </div>
+
+                            <div class="space-y-5">
+                                <div class="bg-white border border-stone-200 p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                    <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Real-World Example</h4>
+                                    <p class="text-sm text-stone-900 font-semibold" id="detail-example">...</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">Core Purpose</h4>
+                                    <p class="text-sm text-stone-800 font-medium" id="detail-purpose">...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Visualization Container (Right) -->
+                    <div class="w-full lg:w-1/2 flex flex-col bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden shadow-inner group">
+                        <div class="bg-white px-5 py-4 border-b border-stone-200 flex justify-between items-center">
+                            <h4 class="text-xs font-bold text-stone-500 uppercase tracking-wider">Interactive Lab</h4>
+                            <span class="flex h-2 w-2 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                            </span>
+                        </div>
+                        
+                        <div class="relative flex-grow p-6 flex items-center justify-center min-h-[400px] transition-colors duration-500 group-hover:bg-white">
+                            <div class="w-full h-full relative" id="chart-wrapper">
+                                <canvas id="mainChart" class="w-full h-full"></canvas>
+                            </div>
+                            <div id="interactive-tools" class="hidden w-full h-full flex flex-col justify-center items-center p-4">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Synthesis Section -->
+        <div class="mt-24 reveal">
+            <div class="border-t border-stone-200 pt-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-black text-stone-900 mb-4">The Cutting Room: Synthesis</h2>
+                    <p class="text-stone-600 max-w-2xl mx-auto">
+                        Great editing is about balancing these principles. Adjust the variables below to generate a new "Genre".
+                    </p>
+                </div>
+
+                <div class="bg-stone-900 text-stone-100 rounded-3xl p-8 sm:p-12 shadow-2xl border border-stone-800 transform hover:scale-[1.005] transition-transform duration-500">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <!-- Controls -->
+                        <div class="space-y-10">
+                            <div>
+                                <label class="flex justify-between text-sm font-medium mb-3">
+                                    <span class="uppercase tracking-wider text-xs font-bold text-stone-400">Pacing Speed</span>
+                                    <span id="label-pace" class="text-amber-400 font-mono">Moderate</span>
+                                </label>
+                                <input type="range" min="1" max="100" value="50" class="w-full h-2 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 transition-all" id="input-pace">
+                            </div>
+                            <div>
+                                <label class="flex justify-between text-sm font-medium mb-3">
+                                    <span class="uppercase tracking-wider text-xs font-bold text-stone-400">Sound Intensity</span>
+                                    <span id="label-sound" class="text-amber-400 font-mono">Balanced</span>
+                                </label>
+                                <input type="range" min="1" max="100" value="50" class="w-full h-2 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 transition-all" id="input-sound">
+                            </div>
+                            <div>
+                                <label class="flex justify-between text-sm font-medium mb-3">
+                                    <span class="uppercase tracking-wider text-xs font-bold text-stone-400">Cut Consistency</span>
+                                    <span id="label-consistency" class="text-amber-400 font-mono">Regular</span>
+                                </label>
+                                <input type="range" min="1" max="100" value="80" class="w-full h-2 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 transition-all" id="input-consistency">
+                            </div>
+                        </div>
+
+                        <!-- Monitor -->
+                        <div class="md:col-span-2 bg-black rounded-2xl border border-stone-700 p-8 flex flex-col justify-between relative overflow-hidden h-72 md:h-auto shadow-inner">
+                            <div class="absolute inset-0 opacity-40 flex items-end" id="visual-timeline"></div>
+                            
+                            <div class="relative z-10">
+                                <h3 class="text-amber-500 text-xs font-black uppercase tracking-[0.2em] mb-2">Viewer Experience</h3>
+                                <h2 class="text-4xl font-bold text-white mb-3 tracking-tight" id="sim-genre">Balanced Drama</h2>
+                                <p class="text-stone-300 text-lg leading-relaxed font-light" id="sim-desc">
+                                    The viewer is engaged but comfortable.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 mt-8 relative z-10 border-t border-stone-800 pt-6">
+                                <div class="text-center group">
+                                    <div class="text-3xl font-black text-white group-hover:text-red-500 transition-colors" id="score-adrenaline">50%</div>
+                                    <div class="text-[10px] text-stone-500 uppercase font-bold tracking-wider mt-1">Adrenaline</div>
+                                </div>
+                                <div class="text-center group">
+                                    <div class="text-3xl font-black text-white group-hover:text-blue-500 transition-colors" id="score-emotion">60%</div>
+                                    <div class="text-[10px] text-stone-500 uppercase font-bold tracking-wider mt-1">Emotion</div>
+                                </div>
+                                <div class="text-center group">
+                                    <div class="text-3xl font-black text-white group-hover:text-stone-400 transition-colors" id="score-confusion">10%</div>
+                                    <div class="text-[10px] text-stone-500 uppercase font-bold tracking-wider mt-1">Confusion</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 py-24 mt-auto reveal">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <!-- Premium Footer Container with Animation -->
+            <div class="mb-16 group cursor-default">
+                <p class="text-3xl md:text-4xl font-bold text-stone-900 mb-6 tracking-tight transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:text-black">
+                    Editing is the Final Rewrite
+                </p>
+                <div class="h-1 w-16 bg-amber-400 mx-auto mb-6 rounded-full transition-all duration-500 group-hover:w-24"></div>
+                <p class="text-lg text-stone-500 max-w-2xl mx-auto leading-relaxed font-medium transition-colors duration-300 group-hover:text-stone-700">
+                    When you understand how the viewer’s mind responds to tension, comfort, confusion, excitement, and payoff, every choice becomes intentional.
+                </p>
+            </div>
+            
+            <div class="flex flex-col items-center justify-center gap-4">
+                <div class="h-8 w-px bg-stone-200 mb-1"></div>
+                
+                <!-- Footer Signature with Premium Animation -->
+                <div class="footer-credit">
+                    <span class="text-sm text-stone-400 font-bold uppercase tracking-widest">Crafted with <span class="heart-anim">❤️‍🔥</span> by</span>
+                    <a href="https://www.instagram.com/hey.priyansshu/" target="_blank" rel="noopener noreferrer" class="glow-link ml-1">
+                        PЯIYANSHU
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Info Card Logic ---
+        function toggleCard(id, event) {
+            const allCards = document.querySelectorAll('.info-card');
+            allCards.forEach(card => {
+                if (card.id !== `card-${id}`) {
+                    card.classList.remove('active');
+                }
+            });
+
+            const card = document.getElementById(`card-${id}`);
+            card.classList.toggle('active');
+            if (event) event.stopPropagation();
+        }
+
+        function closeCard(id, event) {
+            const card = document.getElementById(`card-${id}`);
+            card.classList.remove('active');
+            if (event) event.stopPropagation();
+        }
+
+        // Global click to close cards
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.glass-box')) {
+                document.querySelectorAll('.info-card').forEach(el => {
+                    el.classList.remove('active');
+                });
+            }
+        });
+
+        // --- Data Source ---
+        const contentData = [
+            { id: 'attention', title: 'Attention Psychology', desc: 'Human attention is tiny. The viewer decides in the first 2–3 seconds whether your video is worth watching.', psych: 'The brain filters out predictable stimuli. Motion, curiosity, or confusion triggers the Orienting Reflex.', example: 'The Social Network (opening scene): Fast dialogue + quick cuts force you to keep up.', purpose: 'To grab the viewer before they leave.', vizType: 'doughnut', vizData: { labels: ['Engaged', 'Lost'], datasets: [{ data: [15, 85], backgroundColor: ['#D97706', '#E7E5E4'], borderWidth: 0 }] }, vizLabel: '3-Second Drop-off' },
+            { id: 'pacing', title: 'Pacing Psychology', desc: 'Pacing controls the viewer’s internal emotions. Fast cuts create excitement. Slow cuts create depth.', psych: 'Rhythmic entrainment: The brain synchronizes its internal processing speed to the speed of cuts.', example: 'Interstellar docking (fast chaos) vs. La La Land dance (slow dreamy flow).', purpose: 'To control how the viewer feels moment to moment.', vizType: 'line', vizData: { labels: ['0s', '10s', '20s', '30s', '40s', '50s'], datasets: [ { label: 'Action Pace', data: [20, 50, 80, 95, 85, 90], borderColor: '#DC2626', tension: 0.4 }, { label: 'Drama Pace', data: [30, 35, 40, 60, 55, 45], borderColor: '#3B82F6', tension: 0.4 } ] }, vizLabel: 'Heart Rate' },
+            { id: 'story', title: 'Story Psychology', desc: 'The human brain always looks for patterns. Every edit needs a mini-story: Setup → Build → Payoff.', psych: 'Prediction Error: The brain enjoys predicting outcomes and being rewarded (payoff) or surprised (twist).', example: 'Avengers Endgame (Portal scene): Tease -> Buildup -> Release.', purpose: 'To give the viewer a journey, not random clips.', vizType: 'bar', vizData: { labels: ['Setup', 'Build', 'Payoff'], datasets: [{ label: 'Intensity', data: [20, 60, 100], backgroundColor: ['#78716C', '#F59E0B', '#10B981'] }] }, vizLabel: 'Narrative Arc' },
+            { id: 'visual', title: 'Visual Psychology', desc: 'Some visuals automatically attract the eye—symmetry, faces, motion. Editors use these to guide the eye.', psych: 'The Fusiform Face Area (FFA) in the brain locks onto faces above all else.', example: 'Joker staircase dance: Strong framing + motion = hypnotic.', purpose: 'To naturally pull the viewer’s eyes.', vizType: 'custom-grid', vizLabel: 'Eye Attraction' },
+            { id: 'sound', title: 'Sound Psychology', desc: 'Sound hits the emotional part of the brain first. Silence creates tension, bass creates impact.', psych: 'Auditory processing is faster than visual and links directly to the amygdala.', example: 'A Quiet Place: Silence -> Fear. Sudden sound -> Shock.', purpose: 'To guide emotions powerfully.', vizType: 'radar', vizData: { labels: ['Tension', 'Excitement', 'Realism', 'Shock', 'Sadness'], datasets: [ { label: 'Silence', data: [90, 10, 20, 50, 60], borderColor: '#57534E' }, { label: 'Heavy Bass', data: [30, 95, 40, 100, 10], borderColor: '#D97706' } ] }, vizLabel: 'Audio Impact' },
+            { id: 'patterns', title: 'Pattern Breaks', desc: 'The brain gets bored quickly. Pattern breaks—changes in speed, angle, color—reset attention.', psych: 'Habituation: Neurons stop firing to repeated stimuli. A change resets the firing rate.', example: 'Into the Spider-Verse: Constant visual changes.', purpose: 'To wake the viewer’s brain.', vizType: 'custom-pattern', vizLabel: 'Habituation' },
+            { id: 'timing', title: 'Emotional Timing', desc: 'Knowing exactly how long to hold a shot. Hold longer for depth, cut early for drama.', psych: 'Temporal Integration: The brain needs time to process complex emotions.', example: 'Shawshank Redemption (rain scene): The held shot makes the emotion explode.', purpose: 'To deliver emotion at the perfect moment.', vizType: 'custom-slider', vizLabel: 'Timing Impact' },
+            { id: 'consistency', title: 'Psychological Consistency', desc: 'If the vibe is happy, keep it playful. If dark, stay grounded. Tone breaks cause confusion.', psych: 'Cognitive Dissonance: Conflicting signals cause mental discomfort.', example: 'The Batman: Consistent dark rhythm for 3 hours.', purpose: 'To keep the audience immersed.', vizType: 'custom-consistency', vizLabel: 'Tonal Integrity' },
+            { id: 'kuleshov', title: 'The Kuleshov Effect', desc: 'The exact same expression can mean "hunger", "grief", or "lust" depending on what image comes next.', psych: 'Constructive Perception: The brain creates meaning by bridging the gap between two juxtaposed images.', example: 'Alfred Hitchcock famously demonstrated this with a shot of him smiling at a baby (kind man) vs a bikini girl (dirty old man).', purpose: 'To create meaning that isn\'t actually in the footage.', vizType: 'custom-kuleshov', vizLabel: 'Context Experiment' },
+            { id: 'ruleofsix', title: 'The Rule of Six', desc: 'Walter Murch\'s famous hierarchy. If you have to sacrifice one thing for another, use this order.', psych: 'Hierarchy of Processing: We process emotion before we process spatial geography.', example: 'A continuity error (coffee cup moves) doesn\'t matter if the actor\'s performance is heartbreaking.', purpose: 'To know what to prioritize when cutting.', vizType: 'custom-ruleofsix', vizLabel: 'Editing Priorities' }
+        ];
+
+        let currentChart = null;
+        let activeIndex = 0;
+        const navContainer = document.getElementById('nav-container');
+        const chartCanvas = document.getElementById('mainChart');
+        const interactiveTools = document.getElementById('interactive-tools');
+        const chartWrapper = document.getElementById('chart-wrapper');
+        const contentArea = document.getElementById('content-area');
+
+        function initAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#78716C';
+        Chart.defaults.scale.grid.color = '#E7E5E4';
+
+        function init() {
+            renderNav();
+            loadContent(0, false);
+            initSimulation();
+            initAnimations();
+        }
+
+        function renderNav() {
+            navContainer.innerHTML = '';
+            contentData.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = `text-left px-5 py-3 lg:py-4 rounded-xl text-sm font-medium transition-all duration-300 w-full flex items-center group mb-1 ${index === activeIndex ? 'bg-amber-50 text-amber-900 border-l-4 border-amber-500 shadow-sm translate-x-2' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900 border-l-4 border-transparent hover:translate-x-1'}`;
+                btn.style.animation = `fadeInSlide 0.5s ease-out forwards ${index * 0.05}s`;
+                btn.style.opacity = '0'; 
+                const displayNum = (index + 1) < 10 ? `0${index + 1}` : `${index + 1}`;
+                btn.innerHTML = `<span class="opacity-40 font-mono mr-3 text-xs w-6 transition-opacity group-hover:opacity-100 group-hover:text-amber-500">${displayNum}</span>${item.title}`;
+                btn.onclick = () => { activeIndex = index; renderNav(); loadContent(index, true); };
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function loadContent(index, animate = true) {
+            const data = contentData[index];
+            if (animate) {
+                contentArea.classList.remove('animate-content-switch');
+                void contentArea.offsetWidth;
+                contentArea.classList.add('animate-content-switch');
+            }
+            const displayNum = (index + 1) < 10 ? `0${index + 1}` : `${index + 1}`;
+            document.getElementById('detail-category').innerText = `Principle ${displayNum}`;
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-desc').innerText = data.desc;
+            document.getElementById('detail-psych').innerText = data.psych;
+            document.getElementById('detail-example').innerText = data.example;
+            document.getElementById('detail-purpose').innerText = data.purpose;
+
+            if (currentChart) { currentChart.destroy(); currentChart = null; }
+
+            if (data.vizType.startsWith('custom')) {
+                chartWrapper.style.display = 'none';
+                interactiveTools.classList.remove('hidden');
+                renderCustomTool(data.vizType);
+            } else {
+                chartWrapper.style.display = 'block';
+                interactiveTools.classList.add('hidden');
+                renderChart(data);
+            }
+        }
+
+        function renderChart(data) {
+            const ctx = chartCanvas.getContext('2d');
+            const commonOptions = { responsive: true, maintainAspectRatio: false, layout: { padding: 20 }, animation: { duration: 1000, easing: 'easeOutQuart' }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true, padding: 20 } }, title: { display: false }, tooltip: { backgroundColor: '#1C1917', padding: 12, cornerRadius: 8, displayColors: false } } };
+            if (data.vizType === 'doughnut') currentChart = new Chart(ctx, { type: 'doughnut', data: data.vizData, options: { ...commonOptions, cutout: '70%' } });
+            else if (data.vizType === 'line') currentChart = new Chart(ctx, { type: 'line', data: data.vizData, options: { ...commonOptions, scales: { y: { beginAtZero: true, grid: { borderDash: [5, 5] } }, x: { grid: { display: false } } } } });
+            else if (data.vizType === 'bar') currentChart = new Chart(ctx, { type: 'bar', data: data.vizData, options: { ...commonOptions, indexAxis: 'y', scales: { x: { grid: { display: false } }, y: { grid: { display: false } } } } });
+            else if (data.vizType === 'radar') currentChart = new Chart(ctx, { type: 'radar', data: data.vizData, options: { ...commonOptions, scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false }, grid: { color: '#E7E5E4' } } } } });
+        }
+
+        function renderCustomTool(type) {
+            interactiveTools.innerHTML = ''; 
+            if (type === 'custom-grid') {
+                interactiveTools.innerHTML = `<div class="text-center w-full h-full flex flex-col justify-center animate-content-switch"><p class="text-xs text-stone-500 mb-4 font-semibold uppercase tracking-wide">Hover to see where the eye naturally locks</p><div class="grid grid-cols-2 gap-4 w-full max-w-sm mx-auto aspect-video"><div class="bg-stone-200 rounded-lg flex items-center justify-center relative overflow-hidden transition-all duration-500 hover:bg-stone-300"><span class="text-stone-400 text-xs font-bold uppercase">Background</span></div><div class="bg-stone-300 rounded-lg flex items-center justify-center group relative overflow-hidden ring-4 ring-transparent hover:ring-amber-500 transition-all cursor-crosshair shadow-md hover:scale-105 duration-300"><span class="text-stone-800 font-bold text-3xl">FACE</span><div class="absolute inset-0 bg-amber-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div><div class="absolute bottom-2 right-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">FOCUS</div></div><div class="bg-stone-300 rounded-lg flex items-center justify-center group relative overflow-hidden ring-4 ring-transparent hover:ring-amber-500 transition-all cursor-crosshair shadow-md hover:scale-105 duration-300"><span class="text-stone-800 font-bold text-xl">MOTION</span><div class="absolute inset-0 bg-amber-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div><div class="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">FOCUS 2</div></div><div class="bg-stone-200 rounded-lg flex items-center justify-center relative overflow-hidden transition-all duration-500 hover:bg-stone-300"><span class="text-stone-400 text-xs font-bold uppercase">Background</span></div></div></div>`;
+            } else if (type === 'custom-pattern') {
+                interactiveTools.innerHTML = `<div class="text-center w-full h-full flex flex-col justify-center items-center animate-content-switch"><p class="text-xs text-stone-500 mb-6 font-semibold uppercase tracking-wide">Click the block to reset the brain.</p><div class="flex gap-3 justify-center mb-6"><div class="w-12 h-12 bg-stone-300 rounded-lg animate-pulse"></div><div class="w-12 h-12 bg-stone-300 rounded-lg animate-pulse" style="animation-delay: 0.1s"></div><div id="break-block" class="w-12 h-12 bg-stone-800 rounded-lg cursor-pointer transition-all duration-200 hover:bg-amber-500 shadow-lg hover:shadow-amber-500/50 scale-110 flex items-center justify-center text-white font-bold text-xs" onclick="this.classList.toggle('bg-amber-500'); this.classList.toggle('bg-stone-800'); this.classList.toggle('rotate-12'); this.innerText = this.innerText === 'CLICK' ? 'WAKE' : 'CLICK'; this.classList.add('scale-125'); setTimeout(() => this.classList.remove('scale-125'), 150);">CLICK</div><div class="w-12 h-12 bg-stone-300 rounded-lg animate-pulse" style="animation-delay: 0.2s"></div></div></div>`;
+            } else if (type === 'custom-slider') {
+                interactiveTools.innerHTML = `<div class="w-full px-8 max-w-md mx-auto h-full flex flex-col justify-center animate-content-switch"><p class="text-center text-base font-bold text-stone-700 mb-8 p-4 bg-white rounded-lg shadow-sm border border-stone-200 transition-all duration-300" id="timing-result">Effect: Standard Cut</p><input type="range" min="0" max="100" value="50" class="w-full h-3 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-500 mb-4 hover:accent-amber-400" oninput="updateTiming(this.value)"><div class="flex justify-between text-xs text-stone-500 font-bold uppercase tracking-wide"><span>Cut Early (Comedy)</span><span>Hold Long (Emotion)</span></div></div>`;
+            } else if (type === 'custom-consistency') {
+                interactiveTools.innerHTML = `<div class="w-full flex flex-col items-center justify-center h-full animate-content-switch"><div class="flex gap-4 mb-6 items-center"><div class="w-20 h-20 bg-stone-800 rounded-xl flex items-center justify-center text-white text-xs font-bold p-2 text-center shadow-lg transform hover:-translate-y-1 transition-transform">Dark Visuals</div><div class="text-2xl text-stone-300">+</div><div class="w-20 h-20 bg-pink-400 rounded-xl flex items-center justify-center text-white text-xs font-bold p-2 text-center shadow-lg transform hover:-translate-y-1 transition-transform">Happy Pop Music</div></div><div class="bg-red-50 border border-red-100 p-3 rounded-lg text-center animate-bounce"><p class="text-sm text-red-600 font-bold uppercase">Result: Confusion</p></div></div>`;
+            } else if (type === 'custom-kuleshov') {
+                interactiveTools.innerHTML = `<div class="flex flex-col items-center w-full max-w-md animate-content-switch"><div class="flex gap-4 mb-6 items-center w-full justify-center"><div class="flex flex-col items-center"><div class="w-24 h-24 bg-stone-200 rounded-full flex items-center justify-center text-4xl shadow-inner border border-stone-300">😐</div><span class="text-xs font-bold mt-2 text-stone-400 uppercase">Shot A</span></div><div class="text-2xl text-stone-300 font-light">+</div><div class="flex flex-col items-center"><div id="kuleshov-context" class="w-24 h-24 bg-stone-100 rounded-lg flex items-center justify-center text-4xl shadow-sm border border-stone-300 transition-all duration-300">?</div><span class="text-xs font-bold mt-2 text-stone-400 uppercase">Shot B</span></div></div><div class="bg-white border-l-4 border-amber-500 p-4 w-full shadow-sm mb-6 rounded-r-lg transition-all"><p class="text-xs text-stone-400 uppercase font-bold mb-1">Audience Perception of Shot A:</p><p id="kuleshov-result" class="text-lg font-bold text-stone-800 transition-all">Neutral (Waiting for context...)</p></div><div class="grid grid-cols-3 gap-2 w-full"><button onclick="updateKuleshov('soup')" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-600 transition-colors transform hover:scale-105 active:scale-95">🍲 Soup</button><button onclick="updateKuleshov('coffin')" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-600 transition-colors transform hover:scale-105 active:scale-95">⚰️ Coffin</button><button onclick="updateKuleshov('love')" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-600 transition-colors transform hover:scale-105 active:scale-95">❤️ Love</button></div></div>`;
+            } else if (type === 'custom-ruleofsix') {
+                interactiveTools.innerHTML = `<div class="w-full flex flex-col items-center justify-center h-full animate-content-switch"><p class="text-xs text-stone-400 mb-4 uppercase tracking-wider font-bold">Hover to see priority value</p><div class="pyramid-container relative h-64 w-64 flex flex-col-reverse justify-end gap-1"><div class="w-full h-8 bg-stone-300 hover:bg-red-500 pyramid-level text-xs transition-all duration-300" onmouseover="showRuleInfo(6)" style="width: 100%">3D Space (Continuity)</div><div class="w-full h-8 bg-stone-400 hover:bg-orange-500 pyramid-level text-xs transition-all duration-300" onmouseover="showRuleInfo(5)" style="width: 83%">2D Plane (Screen Line)</div><div class="w-full h-8 bg-stone-500 hover:bg-yellow-500 pyramid-level text-xs transition-all duration-300" onmouseover="showRuleInfo(4)" style="width: 66%">Eye Trace</div><div class="w-full h-8 bg-stone-600 hover:bg-green-500 pyramid-level text-sm transition-all duration-300" onmouseover="showRuleInfo(3)" style="width: 50%">Rhythm</div><div class="w-full h-8 bg-stone-700 hover:bg-blue-500 pyramid-level text-base transition-all duration-300" onmouseover="showRuleInfo(2)" style="width: 33%">Story</div><div class="w-full h-12 bg-stone-900 hover:bg-amber-500 pyramid-level text-lg clip-triangle transition-all duration-300" onmouseover="showRuleInfo(1)" style="width: 16%; clip-path: polygon(50% 0, 0 100%, 100% 100%);">Emotion</div></div><div id="rule-info" class="mt-4 text-center h-12"><span class="text-2xl font-bold text-stone-800">51%</span><span class="text-sm text-stone-500 block">Emotion is the most important thing.</span></div></div>`;
+            }
+        }
+
+        window.updateKuleshov = function(type) {
+            const contextBox = document.getElementById('kuleshov-context');
+            const resultText = document.getElementById('kuleshov-result');
+            if(type === 'soup') { contextBox.innerText = '🍲'; resultText.innerText = '"He looks pensive and hungry."'; }
+            else if(type === 'coffin') { contextBox.innerText = '⚰️'; resultText.innerText = '"He looks incredibly sad and grieving."'; }
+            else if(type === 'love') { contextBox.innerText = '❤️'; resultText.innerText = '"He looks full of desire and love."'; }
+            contextBox.classList.add('scale-110'); contextBox.classList.add('bg-white');
+            setTimeout(() => { contextBox.classList.remove('scale-110'); contextBox.classList.remove('bg-white'); }, 200);
+        }
+
+        window.showRuleInfo = function(level) {
+            const infoBox = document.getElementById('rule-info');
+            infoBox.classList.remove('animate-content-switch'); void infoBox.offsetWidth; infoBox.classList.add('animate-content-switch');
+            if(level === 1) infoBox.innerHTML = '<span class="text-3xl font-black text-amber-600">51%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">Emotion</span><span class="text-xs text-stone-500">If the cut feels right emotionally, nothing else matters.</span>';
+            if(level === 2) infoBox.innerHTML = '<span class="text-3xl font-black text-stone-700">23%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">Story</span><span class="text-xs text-stone-500">Does the cut advance the plot?</span>';
+            if(level === 3) infoBox.innerHTML = '<span class="text-3xl font-black text-stone-600">10%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">Rhythm</span><span class="text-xs text-stone-500">Does the cut happen "in time"?</span>';
+            if(level === 4) infoBox.innerHTML = '<span class="text-3xl font-black text-stone-500">7%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">Eye Trace</span><span class="text-xs text-stone-500">Does the viewer\'s eye land in the right spot?</span>';
+            if(level === 5) infoBox.innerHTML = '<span class="text-3xl font-black text-stone-400">5%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">2D Plane</span><span class="text-xs text-stone-500">Are the vectors on screen confusing?</span>';
+            if(level === 6) infoBox.innerHTML = '<span class="text-3xl font-black text-stone-300">4%</span><span class="text-sm text-stone-600 font-bold block uppercase mt-1">3D Continuity</span><span class="text-xs text-stone-500">Did the coffee cup move? Who cares.</span>';
+        }
+
+        window.updateTiming = function(val) {
+            const label = document.getElementById('timing-result');
+            if (val < 30) { label.innerText = "Effect: Sudden Shock / Comedy"; label.className = "text-center text-base font-bold text-amber-700 mb-8 p-4 bg-amber-50 rounded-lg shadow-sm border border-amber-200 transition-all transform scale-105"; }
+            else if (val > 70) { label.innerText = "Effect: Deep Emotion / Unease"; label.className = "text-center text-base font-bold text-blue-700 mb-8 p-4 bg-blue-50 rounded-lg shadow-sm border border-blue-200 transition-all transform scale-105"; }
+            else { label.innerText = "Effect: Standard Narrative Flow"; label.className = "text-center text-base font-bold text-stone-700 mb-8 p-4 bg-white rounded-lg shadow-sm border border-stone-200 transition-all"; }
+        }
+
+        function initSimulation() {
+            const inputs = ['input-pace', 'input-sound', 'input-consistency'];
+            inputs.forEach(id => { document.getElementById(id).addEventListener('input', updateSimulation); });
+            updateSimulation();
+        }
+
+        function updateSimulation() {
+            const pace = parseInt(document.getElementById('input-pace').value);
+            const sound = parseInt(document.getElementById('input-sound').value);
+            const consistency = parseInt(document.getElementById('input-consistency').value);
+            document.getElementById('label-pace').innerText = pace > 70 ? 'Fast' : pace < 30 ? 'Slow' : 'Moderate';
+            document.getElementById('label-sound').innerText = sound > 70 ? 'Loud/Intense' : sound < 30 ? 'Quiet' : 'Balanced';
+            document.getElementById('label-consistency').innerText = consistency > 70 ? 'High' : consistency < 30 ? 'Erratic' : 'Regular';
+            const adrenaline = Math.min(100, Math.floor((pace * 0.6) + (sound * 0.4)));
+            let emotion = Math.min(100, Math.floor(((100 - pace) * 0.5) + (sound * 0.2) + (consistency * 0.3)));
+            const confusion = Math.min(100, Math.floor(((100 - consistency) * 0.8) + (pace > 80 ? 20 : 0)));
+            if (pace > 80) emotion = Math.max(0, emotion - 30);
+            document.getElementById('score-adrenaline').innerText = adrenaline + '%';
+            document.getElementById('score-emotion').innerText = emotion + '%';
+            document.getElementById('score-confusion').innerText = confusion + '%';
+            let genre = "Experimental", desc = "Hard to define.";
+            if (confusion > 60) { genre = "Avant-Garde / Chaos"; desc = "The viewer is disoriented. Good for dream sequences or psychological horror."; }
+            else if (adrenaline > 75) { genre = "Action / Trailer"; desc = "High engagement but low retention. The viewer is excited but might miss details."; }
+            else if (emotion > 70) { genre = "Drama / Cinematic"; desc = "The viewer is deeply connected. Pacing allows for processing, sound supports the mood."; }
+            else if (pace < 30 && sound < 30) { genre = "Meditative / Slow Cinema"; desc = "Risk of boredom, but potential for high artistic impact."; }
+            else { genre = "Balanced Narrative"; desc = "The standard commercial flow. Keeps attention without tiring the viewer."; }
+            document.getElementById('sim-genre').innerText = genre;
+            document.getElementById('sim-desc').innerText = desc;
+            const timeline = document.getElementById('visual-timeline');
+            timeline.innerHTML = '';
+            const barCount = 40;
+            for(let i=0; i<barCount; i++) {
+                const bar = document.createElement('div');
+                const width = Math.max(2, (100 - pace) / 2) + '%'; 
+                const isConsistent = Math.random() * 100 < consistency;
+                const hue = isConsistent ? '200' : Math.floor(Math.random() * 360); 
+                bar.style.width = width; bar.style.height = (Math.random() * 80 + 20) + '%';
+                bar.style.backgroundColor = `hsl(${isConsistent ? 40 : hue}, ${sound}%, 50%)`;
+                bar.style.marginRight = '2px'; bar.style.opacity = Math.random() * 0.5 + 0.5;
+                bar.style.transition = 'all 0.2s ease';
+                timeline.appendChild(bar);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
